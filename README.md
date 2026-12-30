@@ -16,16 +16,46 @@ This repository tracks upstream Synapse and carries a small set of fork-specific
 - Fork CI and Docker publishing workflows for `ghcr.io/mindroom-ai/mindroom-synapse`.
 - Nix shell entrypoint (`shell.nix`) for local development on NixOS.
 
-## Docker images (fork)
-Images are published from this fork to:
-- `ghcr.io/mindroom-ai/mindroom-synapse:develop` (develop branch)
-- `ghcr.io/mindroom-ai/mindroom-synapse:<branch>`
-- `ghcr.io/mindroom-ai/mindroom-synapse:commit-<sha>`
+## Install MindRoom Synapse
+
+`pip install matrix-synapse` installs upstream Element Synapse from PyPI, not this fork.
+Use the fork's container image or install from this checkout for MindRoom features.
+
+### Docker (recommended)
+
+Fork images are published to [GHCR](https://github.com/mindroom-ai/mindroom-synapse/pkgs/container/mindroom-synapse) with branch tags such as `develop` and short commit tags such as `commit-491840d`.
+Use a tag to find a build, but pin the manifest digest in your configuration because tags can move.
+For example, this multi-platform digest identifies the fork image built from commit `491840d`:
+
+```sh
+docker pull ghcr.io/mindroom-ai/mindroom-synapse@sha256:4bb0feacb47b5356892321c5d9286f0762ea7b6322bb8eda792ceb1bc2a736f9
+```
+
+To select a newer build, run `docker buildx imagetools inspect ghcr.io/mindroom-ai/mindroom-synapse:commit-<short-sha>` and append the top-level `Digest` (including `sha256:`) to `ghcr.io/mindroom-ai/mindroom-synapse@`.
+After pulling by digest, use `docker image inspect` to confirm the `org.opencontainers.image.revision` label matches the intended commit.
+Use that digest reference in place of the image name in the [Docker setup instructions](./docker/README.md).
+
+### From source
+
+Install a supported Python (3.10 or later) with virtual environment support, a C compiler and Python development headers, and [Rust and Cargo](https://rustup.rs/) on `PATH` (CI uses Rust 1.87.0).
+On Debian or Ubuntu, start with `build-essential`, `python3-dev`, and `python3-venv`.
+For `.[all]` or `.[postgres]`, also install PostgreSQL development headers and `pg_config` (provided by `libpq-dev` on Debian or Ubuntu) so `psycopg2` can build.
+See the [upstream system prerequisites](./docs/setup/installation.md#platform-specific-prerequisites) for additional platform-specific packages.
+
+```sh
+git clone --branch develop https://github.com/mindroom-ai/mindroom-synapse.git
+cd mindroom-synapse
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+```
+
+Use `.[all]` in place of `.` if you want all standard optional features.
+For development with the dependencies pinned in `poetry.lock`, use `poetry install --extras all` instead of the pip install.
+After installation, follow [Setting up Synapse](./docs/setup/installation.md#setting-up-synapse) to configure the homeserver.
 
 ## Upstream documentation
-Upstream Synapse docs and installation guidance remain valid for this fork:
-- [README.rst](./README.rst)
-- https://element-hq.github.io/synapse/latest/
+
+See the [upstream Synapse documentation](https://element-hq.github.io/synapse/latest/) for configuration and operation, but use the install instructions above to get this fork.
 
 ## Fork change log
 See [FORK_CHANGES.md](./FORK_CHANGES.md) for a commit-by-commit changelog and operational runbook for fork-specific behavior.

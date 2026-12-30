@@ -52,9 +52,7 @@ class PurgeEditsRestServlet(RestServlet):
         self._config = hs.config.experimental
         self._purge_edits_handler = hs.get_purge_edits_handler()
 
-    async def on_POST(
-        self, request: SynapseRequest
-    ) -> tuple[int, JsonDict]:
+    async def on_POST(self, request: SynapseRequest) -> tuple[int, JsonDict]:
         await assert_requester_is_admin(self._auth, request)
 
         if not self._config.mindroom_edit_purge_enabled:

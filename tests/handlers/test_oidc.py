@@ -1125,13 +1125,20 @@ class OidcHandlerTestCase(HomeserverTestCase):
         )
         self.reset_mocks()
 
-        # Some providers return an integer ID.
+        # An ID token subject must be a string, even when the ID is numeric.
         userinfo = {
-            "sub": 1234,
+            "sub": "1234",
             "username": "test_user_2",
         }
         request, _ = self.start_authorization(userinfo)
-        self.get_success(self.handler.handle_oidc_callback(request))
+        # Legacy mapping providers can still return an integer after token validation.
+        with patch.object(
+            self.provider._user_mapping_provider,
+            "get_remote_user_id",
+            return_value=1234,
+        ):
+            self.get_success(self.handler.handle_oidc_callback(request))
+        self.render_error.assert_not_called()
         self.complete_sso_login.assert_called_once_with(
             "@test_user_2:test",
             self.provider.idp_id,
@@ -1392,6 +1399,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": "foobar" attribute should succeed.
         userinfo = {
@@ -1498,6 +1506,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
     @override_config(
         {
@@ -1517,6 +1526,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
     @override_config(
         {
@@ -1572,6 +1582,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": ["foo", "bar"] attribute should fail
         userinfo = {
@@ -1582,6 +1593,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": False attribute should fail
         # this is largely just to ensure we don't crash here
@@ -1593,6 +1605,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": None attribute should fail
         # a value of None breaks the OIDC spec, but it's important to not crash here
@@ -1604,6 +1617,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": 1 attribute should fail
         # this is largely just to ensure we don't crash here
@@ -1615,6 +1629,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
         # userinfo with "test": 3.14 attribute should fail
         # this is largely just to ensure we don't crash here
@@ -1626,6 +1641,7 @@ class OidcHandlerTestCase(HomeserverTestCase):
         request, _ = self.start_authorization(userinfo)
         self.get_success(self.handler.handle_oidc_callback(request))
         self.complete_sso_login.assert_not_called()
+        self.assertRenderedError("unauthorised")
 
     def _generate_oidc_session_token(
         self,

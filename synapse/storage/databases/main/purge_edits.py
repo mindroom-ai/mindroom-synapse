@@ -16,13 +16,13 @@
 
 import logging
 from collections import defaultdict
-from typing import List, Tuple
 
 from synapse.storage.database import (
     LoggingTransaction,
     make_in_list_sql_clause,
 )
 from synapse.storage.databases.main.cache import CacheInvalidationWorkerStore
+
 logger = logging.getLogger(__name__)
 
 
@@ -34,7 +34,7 @@ class PurgeEditsStore(CacheInvalidationWorkerStore):
         min_age_ms: int,
         batch_size: int,
         now_ms: int,
-    ) -> List[Tuple[str, str, str]]:
+    ) -> list[tuple[str, str, str]]:
         """Find superseded m.replace events older than the given age threshold.
 
         For each target event that has more than one m.replace relation from the
@@ -96,7 +96,7 @@ class PurgeEditsStore(CacheInvalidationWorkerStore):
 
         def _get_superseded_txn(
             txn: LoggingTransaction,
-        ) -> List[Tuple[str, str, str]]:
+        ) -> list[tuple[str, str, str]]:
             txn.execute(sql, (cutoff_ts, batch_size))
             return [(row[0], row[1], row[2]) for row in txn]
 
@@ -107,7 +107,7 @@ class PurgeEditsStore(CacheInvalidationWorkerStore):
 
     async def delete_events_by_ids(
         self,
-        event_ids: List[str],
+        event_ids: list[str],
         event_id_to_room_id: dict[str, str] | None = None,
     ) -> None:
         """Hard-delete the given events from storage tables.
@@ -165,9 +165,7 @@ class PurgeEditsStore(CacheInvalidationWorkerStore):
                     f"SELECT event_id, room_id FROM events WHERE {clause}",
                     args,
                 )
-                event_id_to_room_map.update(
-                    {event_id: room_id for event_id, room_id in txn}
-                )
+                event_id_to_room_map.update(dict(txn))
 
             for table in tables_with_event_id:
                 clause, args = make_in_list_sql_clause(
@@ -210,7 +208,7 @@ class PurgeEditsStore(CacheInvalidationWorkerStore):
 
             # Replicate room event cache invalidation so all workers drop stale
             # per-room event/relation/edit caches after hard-deleting edits.
-            for room_id in {room_id for room_id in event_id_to_room_map.values()}:
+            for room_id in set(event_id_to_room_map.values()):
                 self._invalidate_caches_for_room_events_and_stream(txn, room_id)
 
         await self.db_pool.runInteraction(

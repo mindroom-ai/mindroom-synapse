@@ -175,7 +175,7 @@ class ConfigLoadingFileTestCase(ConfigFileTestCase):
                 "experimental_features:\n"
                 "  mindroom_compact_edits_enabled: true\n"
                 "  mindroom_edit_purge:\n"
-                "    enabled: \"true\"",
+                '    enabled: "true"',
             ),
             (
                 "min_age_negative",
@@ -211,9 +211,7 @@ class ConfigLoadingFileTestCase(ConfigFileTestCase):
             ),
         ]
     )
-    def test_invalid_mindroom_edit_purge_config(
-        self, _: str, config_str: str
-    ) -> None:
+    def test_invalid_mindroom_edit_purge_config(self, _: str, config_str: str) -> None:
         self.generate_config()
         self.add_lines_to_config(["", config_str])
 

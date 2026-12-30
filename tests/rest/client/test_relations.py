@@ -25,7 +25,12 @@ from unittest.mock import AsyncMock, patch
 
 from twisted.internet.testing import MemoryReactor
 
-from synapse.api.constants import AccountDataTypes, EventTypes, ReceiptTypes, RelationTypes
+from synapse.api.constants import (
+    AccountDataTypes,
+    EventTypes,
+    ReceiptTypes,
+    RelationTypes,
+)
 from synapse.rest import admin
 from synapse.rest.client import login, register, relations, room, sync
 from synapse.server import HomeServer
@@ -2261,7 +2266,9 @@ class PurgeEditsTestCase(BaseRelationsTestCase):
 
         self.reactor.advance(7200)
 
-        self.assertEqual(self.get_success(self.purge_handler.run_purge(dry_run=True)), 1)
+        self.assertEqual(
+            self.get_success(self.purge_handler.run_purge(dry_run=True)), 1
+        )
         self.assertEqual(self.get_success(self.purge_handler.run_purge()), 1)
 
         self.assertIsNone(
@@ -2323,10 +2330,18 @@ class PurgeEditsTestCase(BaseRelationsTestCase):
 
         self.reactor.advance(7200)
 
-        self.assertEqual(self.get_success(self.purge_handler.run_purge(batch_size=1)), 1)
-        self.assertEqual(self.get_success(self.purge_handler.run_purge(batch_size=1)), 1)
-        self.assertEqual(self.get_success(self.purge_handler.run_purge(batch_size=1)), 1)
-        self.assertEqual(self.get_success(self.purge_handler.run_purge(batch_size=1)), 0)
+        self.assertEqual(
+            self.get_success(self.purge_handler.run_purge(batch_size=1)), 1
+        )
+        self.assertEqual(
+            self.get_success(self.purge_handler.run_purge(batch_size=1)), 1
+        )
+        self.assertEqual(
+            self.get_success(self.purge_handler.run_purge(batch_size=1)), 1
+        )
+        self.assertEqual(
+            self.get_success(self.purge_handler.run_purge(batch_size=1)), 0
+        )
 
         self.assertIsNone(
             self.get_success(self.store.get_event(edit1_id, allow_none=True))
