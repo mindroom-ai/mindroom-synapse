@@ -50,8 +50,30 @@ python3 -m venv .venv
 ```
 
 Use `.[all]` in place of `.` if you want all standard optional features.
-For development with the dependencies pinned in `poetry.lock`, use `poetry install --extras all` instead of the pip install.
-After installation, follow [Setting up Synapse](./docs/setup/installation.md#setting-up-synapse) to configure the homeserver.
+
+From the checkout, use the installed entry point to generate `homeserver.yaml` and its signing key in a private runtime directory.
+Replace `matrix.example.com` with your [chosen server name](./docs/setup/installation.md#choosing-your-server-name).
+
+```sh
+synapse_checkout="$PWD"
+mkdir -p -m 700 "$HOME/synapse-data"
+cd "$HOME/synapse-data"
+"$synapse_checkout/.venv/bin/synapse_homeserver" \
+    --server-name matrix.example.com \
+    --config-path homeserver.yaml \
+    --generate-config \
+    --report-stats=no
+```
+
+Review `homeserver.yaml` before starting.
+The generated config uses SQLite for local testing; see [Setting up Synapse](./docs/setup/installation.md#setting-up-synapse) for PostgreSQL, TLS, and other deployment settings.
+In the same shell and runtime directory, start Synapse in the foreground:
+
+```sh
+"$synapse_checkout/.venv/bin/synapse_homeserver" --config-path homeserver.yaml
+```
+
+For development with the dependencies pinned in `poetry.lock`, use `poetry install --extras all` as a separate development setup.
 
 ## Upstream documentation
 
